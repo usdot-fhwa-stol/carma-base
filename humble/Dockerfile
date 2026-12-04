@@ -40,9 +40,6 @@ RUN apt-get update && \
     apt-get install -y /tmp/ros2-apt-source.deb && \
     rm /tmp/ros2-apt-source.deb
 
-# Install AutonomouStuff dependencies
-RUN sh -c 'echo "deb [trusted=yes] https://s3.amazonaws.com/autonomoustuff-repo/ $(lsb_release -sc) main" > /etc/apt/sources.list.d/autonomoustuff-public.list'
-
 # Install ROS2 packages
 RUN apt-get update && \
     apt-get install -y $(cat /tmp/ros_packages.txt)
@@ -50,6 +47,17 @@ RUN apt-get update && \
 # Install additional packages
 RUN apt-get update && \
     apt-get install -y $(cat /tmp/additional_packages.txt)
+
+# Build pacmod3_msgs from source into /opt/ros/humble, where its apt package installed it.
+# That package came from the AutonomouStuff apt repo, which is no longer publicly
+# accessible (403) and is not on the ROS apt repo.
+ARG PACMOD3_MSGS_VERSION=1.0.0
+RUN source /opt/ros/humble/setup.bash && \
+    git clone --depth 1 --branch ${PACMOD3_MSGS_VERSION} https://github.com/astuff/pacmod3_msgs.git /tmp/pacmod3_msgs && \
+    cmake -S /tmp/pacmod3_msgs -B /tmp/pacmod3_msgs/build \
+        -DCMAKE_INSTALL_PREFIX=/opt/ros/humble -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF && \
+    cmake --build /tmp/pacmod3_msgs/build --target install -j"$(nproc)" && \
+    rm -rf /tmp/pacmod3_msgs
 
 # Update to latest Git
 RUN add-apt-repository ppa:git-core/ppa -y && \
