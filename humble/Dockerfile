@@ -50,7 +50,7 @@ RUN apt-get update && \
 
 # Build pacmod3_msgs from source into /opt/ros/humble, where its apt package installed it.
 # That package came from the AutonomouStuff apt repo, which is no longer publicly
-# accessible (403) and is not on the ROS apt repo.
+# accessible (403) and is not on the ROS apt repo. Tracking at: https://usdot-carma.atlassian.net/browse/CAR-6176
 ARG PACMOD3_MSGS_VERSION=1.0.0
 RUN source /opt/ros/humble/setup.bash && \
     git clone --depth 1 --branch ${PACMOD3_MSGS_VERSION} https://github.com/astuff/pacmod3_msgs.git /tmp/pacmod3_msgs && \
